@@ -1,0 +1,3561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Rustique Restaurant — Exodus Dining | POS &amp; Billing System</title>
+  <!-- Google Fonts: Cormorant Garamond & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & LUXURY HIGHLAND PALETTE
+       ========================================================================== */
+    :root {
+      --bg-espresso: #1A100E;
+      --bg-espresso-deep: #120A08;
+      --bg-card: #2B1B17;
+      --bg-card-hover: #36221D;
+      --bg-paper: #FFFAF2;
+      --bg-paper-subtle: #F7EFE2;
+      --text-cream: #F2E8D8;
+      --text-muted: #9B8875;
+      --text-ink: #1F1411;
+      --text-ink-muted: #6E5B4F;
+      --gold-antique: #C5A059;
+      --gold-highlight: #D4AF37;
+      --gold-dim: rgba(197, 160, 89, 0.16);
+      --border-espresso: rgba(197, 160, 89, 0.22);
+      --border-strong: rgba(197, 160, 89, 0.45);
+      --success: #4CAF7D;
+      --success-bg: rgba(76, 175, 125, 0.14);
+      --danger: #E06C65;
+      --danger-bg: rgba(224, 108, 101, 0.15);
+      --warning: #E5B55C;
+      --font-serif: 'Cormorant Garamond', Georgia, serif;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.35);
+      --shadow-gold: 0 8px 24px rgba(197, 160, 89, 0.22);
+      --transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: var(--bg-espresso);
+      color: var(--text-cream);
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(26, 16, 14, 0.5);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(197, 160, 89, 0.35);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--gold-antique);
+    }
+
+    /* Keyframe Animations */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes modalScaleIn {
+      from {
+        opacity: 0;
+        transform: scale(0.96) translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    @keyframes pulseGold {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(197, 160, 89, 0.35); }
+      50% { box-shadow: 0 0 0 6px rgba(197, 160, 89, 0); }
+    }
+
+    .serif-title {
+      font-family: var(--font-serif);
+      letter-spacing: 0.02em;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==========================================================================
+       2. ENTERPRISE AUTHENTICATION PORTAL
+       ========================================================================== */
+    #auth-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(197, 160, 89, 0.14), transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(212, 175, 55, 0.10), transparent 50%),
+        linear-gradient(145deg, #120A08 0%, #1A100E 50%, #261613 100%);
+      backdrop-filter: blur(18px);
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 440px;
+      background: rgba(43, 27, 23, 0.88);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 40px 34px;
+      box-shadow: 0 28px 65px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 250, 242, 0.08);
+      backdrop-filter: blur(22px);
+      animation: modalScaleIn 0.35s ease-out;
+    }
+
+    .auth-crest {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 16px;
+      border-radius: 50%;
+      border: 1.5px solid var(--gold-antique);
+      background: radial-gradient(circle, rgba(197, 160, 89, 0.22), rgba(26, 16, 14, 0.9));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-serif);
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--gold-highlight);
+      box-shadow: var(--shadow-gold);
+    }
+
+    .auth-header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .auth-header h1 {
+      font-family: var(--font-serif);
+      font-size: 29px;
+      font-weight: 700;
+      color: var(--text-cream);
+      line-height: 1.15;
+    }
+
+    .auth-header .subtitle {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.22em;
+      color: var(--gold-antique);
+      margin-top: 6px;
+      font-weight: 600;
+    }
+
+    .auth-header .location-note {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 7px;
+    }
+
+    .form-control {
+      width: 100%;
+      background: rgba(26, 16, 14, 0.85);
+      border: 1px solid var(--border-espresso);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      color: var(--text-cream);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      transition: var(--transition);
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--gold-highlight);
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.16);
+    }
+
+    .form-control::placeholder {
+      color: rgba(155, 136, 117, 0.55);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 11px 18px;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      user-select: none;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold-highlight), var(--gold-antique));
+      color: #1A100E;
+      box-shadow: var(--shadow-gold);
+    }
+
+    .btn-gold:hover {
+      filter: brightness(1.07);
+      transform: translateY(-1px);
+    }
+
+    .btn-gold:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+      filter: none;
+    }
+
+    .btn-outline {
+      background: rgba(43, 27, 23, 0.7);
+      color: var(--text-cream);
+      border: 1px solid var(--border-espresso);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--gold-antique);
+      background: var(--bg-card-hover);
+    }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid rgba(224, 108, 101, 0.35);
+    }
+
+    .btn-danger:hover {
+      background: rgba(224, 108, 101, 0.25);
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 12px;
+    }
+
+    .auth-error {
+      background: var(--danger-bg);
+      border: 1px solid rgba(224, 108, 101, 0.4);
+      color: #F4A6A1;
+      font-size: 12.5px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    /* ==========================================================================
+       3. MAIN WORKSPACE SHELL & HEADER
+       ========================================================================== */
+    #app-shell {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(26, 16, 14, 0.94);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-espresso);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-monogram {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1.5px solid var(--gold-antique);
+      background: linear-gradient(145deg, #2B1B17, #1A100E);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-serif);
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--gold-highlight);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-family: var(--font-serif);
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--text-cream);
+      line-height: 1.1;
+    }
+
+    .brand-text p {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--gold-antique);
+      margin-top: 2px;
+    }
+
+    /* Primary 6-View Navigation Bar */
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(43, 27, 23, 0.65);
+      padding: 5px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-espresso);
+      overflow-x: auto;
+      max-width: 100%;
+    }
+
+    .nav-tab {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .nav-tab:hover {
+      color: var(--text-cream);
+      background: rgba(197, 160, 89, 0.1);
+    }
+
+    .nav-tab.active {
+      background: linear-gradient(135deg, var(--gold-highlight), var(--gold-antique));
+      color: #1A100E;
+      box-shadow: 0 4px 14px rgba(197, 160, 89, 0.25);
+    }
+
+    .session-cluster {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .clock-pill {
+      font-size: 12px;
+      color: var(--text-muted);
+      background: rgba(43, 27, 23, 0.6);
+      border: 1px solid var(--border-espresso);
+      padding: 6px 11px;
+      border-radius: 999px;
+    }
+
+    .operator-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--gold-dim);
+      border: 1px solid var(--border-strong);
+      color: var(--gold-highlight);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .operator-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+    }
+
+    /* Main Workspace Container */
+    .main-content {
+      flex: 1;
+      padding: 22px 24px 36px;
+      max-width: 1640px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .view-section {
+      animation: fadeSlideUp 0.28s ease-out;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .section-header h2 {
+      font-family: var(--font-serif);
+      font-size: 30px;
+      font-weight: 700;
+      color: var(--text-cream);
+      line-height: 1.1;
+    }
+
+    .section-header p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-espresso);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+    }
+
+    /* ==========================================================================
+       4. DASHBOARD VIEW & LIVE NUWARA ELIYA WEATHER WIDGET
+       ========================================================================== */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .kpi-card {
+      background: linear-gradient(160deg, #2F1E1A 0%, #241613 100%);
+      border: 1px solid var(--border-espresso);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      position: relative;
+      overflow: hidden;
+      transition: var(--transition);
+    }
+
+    .kpi-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+
+    .kpi-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold-antique), transparent);
+      opacity: 0.65;
+    }
+
+    .kpi-label {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .kpi-value {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text-cream);
+    }
+
+    .kpi-value.gold {
+      color: var(--gold-highlight);
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .dashboard-split {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 20px;
+      margin-bottom: 22px;
+    }
+
+    @media (max-width: 1100px) {
+      .dashboard-split {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Weather Widget Styling */
+    .weather-card {
+      background: linear-gradient(155deg, #2D1D19 0%, #1F1310 100%);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .weather-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .weather-main-temp {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .weather-icon-big {
+      font-size: 42px;
+      line-height: 1;
+    }
+
+    .weather-temp-num {
+      font-size: 36px;
+      font-weight: 700;
+      color: var(--gold-highlight);
+      line-height: 1;
+    }
+
+    .weather-cond-text {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-cream);
+      margin-top: 4px;
+    }
+
+    .weather-metrics-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      background: rgba(26, 16, 14, 0.55);
+      border: 1px solid var(--border-espresso);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+    }
+
+    .weather-metric {
+      text-align: center;
+    }
+
+    .weather-metric span {
+      display: block;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .weather-metric strong {
+      font-size: 13px;
+      color: var(--text-cream);
+      margin-top: 2px;
+      display: block;
+    }
+
+    .forecast-strip {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    .forecast-day {
+      background: rgba(26, 16, 14, 0.5);
+      border: 1px solid rgba(197, 160, 89, 0.14);
+      border-radius: var(--radius-sm);
+      padding: 8px 4px;
+      text-align: center;
+    }
+
+    .forecast-day .f-day {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .forecast-day .f-icon {
+      font-size: 18px;
+      margin: 4px 0;
+    }
+
+    .forecast-day .f-temp {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-cream);
+    }
+
+    .forecast-day .f-min {
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    /* Sales Trend Chart Container */
+    .chart-box {
+      width: 100%;
+      height: 230px;
+      margin-top: 12px;
+    }
+
+    /* ==========================================================================
+       5. POINT OF SALE (POS) SPLIT WORKSPACE
+       ========================================================================== */
+    .pos-layout {
+      display: grid;
+      grid-template-columns: 1fr 410px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 1060px) {
+      .pos-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .pos-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .search-input-wrap {
+      position: relative;
+    }
+
+    .search-input-wrap input {
+      padding-left: 38px;
+      background: var(--bg-card);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--gold-antique);
+      font-size: 15px;
+      pointer-events: none;
+    }
+
+    .category-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .cat-pill {
+      background: var(--bg-card);
+      border: 1px solid var(--border-espresso);
+      color: var(--text-muted);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .cat-pill:hover {
+      border-color: var(--gold-antique);
+      color: var(--text-cream);
+    }
+
+    .cat-pill.active {
+      background: var(--gold-antique);
+      color: #1A100E;
+      border-color: var(--gold-highlight);
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
+    .menu-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-espresso);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      transition: var(--transition);
+      animation: fadeSlideUp 0.25s ease-out;
+      position: relative;
+    }
+
+    .menu-card:hover:not(.unavailable) {
+      background: var(--bg-card-hover);
+      border-color: var(--gold-highlight);
+      transform: translateY(-3px);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.4);
+    }
+
+    .menu-card.unavailable {
+      opacity: 0.52;
+      cursor: not-allowed;
+    }
+
+    .menu-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .menu-emoji {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: rgba(26, 16, 14, 0.7);
+      border: 1px solid var(--border-espresso);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
+
+    .stock-badge {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .stock-badge.in {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .stock-badge.out {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .menu-name {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text-cream);
+      line-height: 1.3;
+    }
+
+    .menu-cat-tag {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .menu-card-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 10px;
+      border-top: 1px solid rgba(197, 160, 89, 0.12);
+    }
+
+    .menu-price {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--gold-highlight);
+    }
+
+    .add-indicator {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--gold-dim);
+      border: 1px solid var(--border-strong);
+      color: var(--gold-highlight);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    /* Live Cart Panel */
+    .cart-panel {
+      position: sticky;
+      top: 84px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .cart-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-espresso);
+    }
+
+    .cart-header h3 {
+      font-family: var(--font-serif);
+      font-size: 24px;
+      color: var(--text-cream);
+    }
+
+    .pending-inv-badge {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(212, 175, 55, 0.14);
+      border: 1px dashed var(--gold-antique);
+      color: var(--gold-highlight);
+    }
+
+    .order-type-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: rgba(26, 16, 14, 0.75);
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-espresso);
+    }
+
+    .type-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 8px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .type-btn.active {
+      background: var(--gold-antique);
+      color: #1A100E;
+    }
+
+    .cart-items-list {
+      max-height: 310px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-right: 2px;
+    }
+
+    .cart-empty {
+      text-align: center;
+      padding: 34px 16px;
+      color: var(--text-muted);
+      font-size: 13px;
+      border: 1px dashed var(--border-espresso);
+      border-radius: var(--radius-md);
+    }
+
+    .cart-item {
+      background: rgba(26, 16, 14, 0.65);
+      border: 1px solid rgba(197, 160, 89, 0.16);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .cart-item-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .cart-item-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-cream);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cart-item-unit {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .qty-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      border: 1px solid var(--border-espresso);
+      background: var(--bg-card);
+      color: var(--text-cream);
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition);
+    }
+
+    .qty-btn:hover {
+      border-color: var(--gold-highlight);
+      color: var(--gold-highlight);
+    }
+
+    .qty-val {
+      min-width: 20px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .cart-totals {
+      border-top: 1px solid var(--border-espresso);
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .total-row.grand {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--gold-highlight);
+      padding-top: 8px;
+      border-top: 1px dashed var(--border-espresso);
+      margin-top: 4px;
+    }
+
+    .cart-actions {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 10px;
+    }
+
+    /* ==========================================================================
+       6. TABLES (ORDER HISTORY, MENU MANAGEMENT, REPORTS)
+       ========================================================================== */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-espresso);
+      background: var(--bg-card);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 13.5px;
+    }
+
+    th {
+      background: rgba(26, 16, 14, 0.85);
+      color: var(--gold-antique);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-weight: 700;
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border-espresso);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 13px 16px;
+      border-bottom: 1px solid rgba(197, 160, 89, 0.1);
+      color: var(--text-cream);
+      vertical-align: middle;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: rgba(197, 160, 89, 0.04);
+    }
+
+    .pill-badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: var(--gold-dim);
+      color: var(--gold-highlight);
+      border: 1px solid rgba(197, 160, 89, 0.25);
+    }
+
+    /* Menu Management Grid */
+    .mgmt-layout {
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .mgmt-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Settings Grid */
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 20px;
+    }
+
+    /* ==========================================================================
+       7. MODALS (CHECKOUT & THERMAL RECEIPT PREVIEW)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      background: rgba(12, 7, 6, 0.82);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      overflow-y: auto;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 540px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      box-shadow: 0 28px 65px rgba(0, 0, 0, 0.7);
+      animation: modalScaleIn 0.24s ease-out;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-espresso);
+      margin-bottom: 18px;
+    }
+
+    .modal-header h3 {
+      font-family: var(--font-serif);
+      font-size: 25px;
+      color: var(--text-cream);
+    }
+
+    .close-btn {
+      background: rgba(26, 16, 14, 0.7);
+      border: 1px solid var(--border-espresso);
+      color: var(--text-muted);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .close-btn:hover {
+      color: var(--text-cream);
+      border-color: var(--gold-antique);
+    }
+
+    .payment-modes-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 480px) {
+      .payment-modes-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .pay-mode-btn {
+      background: rgba(26, 16, 14, 0.75);
+      border: 1px solid var(--border-espresso);
+      color: var(--text-cream);
+      padding: 11px 8px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: var(--transition);
+    }
+
+    .pay-mode-btn:hover {
+      border-color: var(--gold-antique);
+    }
+
+    .pay-mode-btn.active {
+      background: linear-gradient(135deg, var(--gold-highlight), var(--gold-antique));
+      color: #1A100E;
+      border-color: var(--gold-highlight);
+      font-weight: 700;
+    }
+
+    .checkout-summary-box {
+      background: rgba(26, 16, 14, 0.75);
+      border: 1px solid var(--border-espresso);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .quick-cash-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .quick-cash-chip {
+      background: rgba(197, 160, 89, 0.14);
+      border: 1px solid var(--border-strong);
+      color: var(--gold-highlight);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .quick-cash-chip:hover {
+      background: var(--gold-antique);
+      color: #1A100E;
+    }
+
+    .change-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .change-box.valid {
+      background: var(--success-bg);
+      border: 1px solid rgba(76, 175, 125, 0.4);
+      color: #7EE0AE;
+    }
+
+    .change-box.invalid {
+      background: var(--danger-bg);
+      border: 1px solid rgba(224, 108, 101, 0.4);
+      color: #F4A6A1;
+    }
+
+    /* ==========================================================================
+       8. THERMAL RECEIPT PAPER & STRICT CSS GRID ALIGNMENT
+       ========================================================================== */
+    .receipt-modal-box {
+      max-width: 460px;
+    }
+
+    .receipt-stage {
+      display: flex;
+      justify-content: center;
+      background: #140C0A;
+      padding: 18px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-espresso);
+      margin-bottom: 16px;
+    }
+
+    #printable-receipt-area {
+      background: var(--bg-paper);
+      color: var(--text-ink);
+      width: 100%;
+      max-width: 80mm;
+      padding: 18px 14px;
+      border-radius: 4px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      font-size: 11.5px;
+      line-height: 1.4;
+    }
+
+    #printable-receipt-area.width-58mm {
+      max-width: 58mm;
+      padding: 14px 10px;
+      font-size: 10.5px;
+    }
+
+    .rcp-header {
+      text-align: center;
+      border-bottom: 1.5px dashed #8C7768;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+    }
+
+    .rcp-title {
+      font-family: var(--font-serif);
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #1A100E;
+      text-transform: uppercase;
+      line-height: 1.15;
+    }
+
+    .rcp-tagline {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #7A5A26;
+      margin-top: 3px;
+    }
+
+    .rcp-address {
+      font-size: 10px;
+      color: #5C4B40;
+      margin-top: 3px;
+    }
+
+    .rcp-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 10.5px;
+      border-bottom: 1px dashed #8C7768;
+      padding-bottom: 9px;
+      margin-bottom: 9px;
+    }
+
+    .rcp-meta-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .rcp-meta-row span:first-child {
+      color: #6E5B4F;
+    }
+
+    .rcp-meta-row strong {
+      color: #1A100E;
+      font-weight: 700;
+    }
+
+    /* Strict CSS Grid Columns for Receipt Line Items */
+    .rcp-grid-head,
+    .rcp-grid-row {
+      display: grid;
+      grid-template-columns: 1fr 45px 75px 85px;
+      align-items: start;
+      column-gap: 4px;
+    }
+
+    #printable-receipt-area.width-58mm .rcp-grid-head,
+    #printable-receipt-area.width-58mm .rcp-grid-row {
+      grid-template-columns: 1fr 30px 52px 58px;
+      column-gap: 3px;
+    }
+
+    .rcp-grid-head {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #5C4B40;
+      border-bottom: 1px solid #1A100E;
+      padding-bottom: 5px;
+      margin-bottom: 6px;
+    }
+
+    .rcp-grid-head span:nth-child(2),
+    .rcp-grid-row span:nth-child(2) {
+      text-align: center;
+    }
+
+    .rcp-grid-head span:nth-child(3),
+    .rcp-grid-head span:nth-child(4),
+    .rcp-grid-row span:nth-child(3),
+    .rcp-grid-row span:nth-child(4) {
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .rcp-grid-row {
+      padding: 4px 0;
+      border-bottom: 1px dotted rgba(110, 91, 79, 0.25);
+      font-size: 11px;
+      color: #1F1411;
+    }
+
+    .rcp-grid-row:last-child {
+      border-bottom: none;
+    }
+
+    .rcp-grid-row span:first-child {
+      font-weight: 500;
+      word-break: break-word;
+    }
+
+    .rcp-totals {
+      border-top: 1px dashed #8C7768;
+      margin-top: 8px;
+      padding-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11px;
+    }
+
+    .rcp-total-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .rcp-total-line.grand {
+      border-top: 1.5px solid #1A100E;
+      border-bottom: 1.5px solid #1A100E;
+      padding: 6px 0;
+      margin: 4px 0;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #1A100E;
+    }
+
+    .rcp-payment-box {
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed #8C7768;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 10.5px;
+    }
+
+    .rcp-footer {
+      text-align: center;
+      margin-top: 12px;
+      padding-top: 9px;
+      border-top: 1px dashed #8C7768;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #3B281E;
+    }
+
+    /* Toast Notification */
+    #toast-container {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 9500;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toast {
+      background: #2B1B17;
+      border: 1px solid var(--gold-antique);
+      color: var(--text-cream);
+      padding: 11px 16px;
+      border-radius: var(--radius-sm);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+      font-size: 13px;
+      font-weight: 500;
+      animation: fadeSlideUp 0.22s ease-out;
+    }
+
+    /* ==========================================================================
+       9. SINGLE-PAGE PRINT ISOLATION (@media print)
+       ========================================================================== */
+    @media print {
+      @page {
+        margin: 4mm;
+      }
+
+      html, body {
+        background: #FFFFFF !important;
+        color: #000000 !important;
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      /* Hide all background UI, overlays, scrollbars, and modals */
+      body * {
+        visibility: hidden !important;
+      }
+
+      #app-shell,
+      #auth-screen,
+      #toast-container,
+      #checkout-modal,
+      .no-print {
+        display: none !important;
+      }
+
+      #receipt-modal {
+        position: static !important;
+        inset: auto !important;
+        background: transparent !important;
+        backdrop-filter: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        display: block !important;
+        overflow: visible !important;
+        height: auto !important;
+      }
+
+      .receipt-modal-box,
+      .receipt-stage {
+        position: static !important;
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        max-height: none !important;
+        overflow: visible !important;
+        height: auto !important;
+        display: block !important;
+      }
+
+      #printable-receipt-area,
+      #printable-receipt-area * {
+        visibility: visible !important;
+      }
+
+      #printable-receipt-area {
+        position: relative !important;
+        left: 0 !important;
+        top: 0 !important;
+        margin: 0 auto !important;
+        background: #FFFAF2 !important;
+        color: #1F1411 !important;
+        box-shadow: none !important;
+        border: none !important;
+        height: auto !important;
+        overflow: visible !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       ENTERPRISE AUTHENTICATION PORTAL
+       ======================================================================== -->
+  <div id="auth-screen">
+    <div class="auth-card">
+      <div class="auth-crest">R</div>
+      <div class="auth-header">
+        <h1>The Rustique Restaurant</h1>
+        <div class="subtitle">Exodus Dining · Nuwara Eliya</div>
+        <div class="location-note">No. 62/A Bonavista Rd · Boutique POS &amp; Billing Terminal</div>
+      </div>
+
+      <div id="auth-error-msg" class="auth-error hidden">
+        Invalid operator credentials. Please verify your username and password.
+      </div>
+
+      <form id="login-form" autocomplete="off">
+        <div class="form-group">
+          <label class="form-label" for="login-username">Operator Username</label>
+          <input type="text" id="login-username" class="form-control" placeholder="Enter operator username" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="login-password">Access Passcode</label>
+          <input type="password" id="login-password" class="form-control" placeholder="••••••••••••" required />
+        </div>
+        <button type="submit" class="btn btn-gold" style="width: 100%; padding: 13px; font-size: 14.5px; margin-top: 6px;">
+          Unlock POS Terminal
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MAIN APPLICATION WORKSPACE
+       ======================================================================== -->
+  <div id="app-shell" class="hidden">
+    <!-- Top Header & 6-Module Navigation -->
+    <header class="topbar">
+      <div class="brand-cluster">
+        <div class="brand-monogram">R</div>
+        <div class="brand-text">
+          <h1 id="header-brand-name">The Rustique Restaurant</h1>
+          <p id="header-brand-tagline">Exodus Dining · Nuwara Eliya</p>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Primary POS Modules">
+        <button class="nav-tab active" data-view="dashboard">📊 Dashboard</button>
+        <button class="nav-tab" data-view="pos">🍽️ Point of Sale</button>
+        <button class="nav-tab" data-view="history">🧾 Order History</button>
+        <button class="nav-tab" data-view="menu">📋 Menu Management</button>
+        <button class="nav-tab" data-view="reports">📈 Sales Reports</button>
+        <button class="nav-tab" data-view="settings">⚙️ Settings</button>
+      </nav>
+
+      <div class="session-cluster">
+        <div class="clock-pill" id="live-clock">--:--</div>
+        <div class="operator-badge">
+          <span class="operator-dot"></span>
+          <span>Operator: Shan</span>
+        </div>
+        <button type="button" id="lock-session-btn" class="btn btn-outline btn-sm">
+          🔒 Lock / Switch Session
+        </button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- ====================================================================
+           VIEW 1: DASHBOARD & LIVE NUWARA ELIYA WEATHER
+           ==================================================================== -->
+      <section id="view-dashboard" class="view-section">
+        <div class="section-header">
+          <div>
+            <h2>Executive Highland Overview</h2>
+            <p>Real-time revenue metrics, daily trend analytics, and Nuwara Eliya micro-climate feed</p>
+          </div>
+          <button type="button" class="btn btn-gold" onclick="switchView('pos')">
+            + New Order in POS
+          </button>
+        </div>
+
+        <!-- 5 KPI Cards -->
+        <div class="kpi-grid" id="dashboard-kpis"></div>
+
+        <!-- Sales Trend Chart + Live Nuwara Eliya Weather Widget -->
+        <div class="dashboard-split">
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+              <div>
+                <h3 class="serif-title" style="font-size:22px;">Daily Sales Trend (Last 7 Days)</h3>
+                <p style="font-size:12px; color:var(--text-muted);">Gross revenue settled in LKR</p>
+              </div>
+              <span class="pill-badge">LKR Tabular</span>
+            </div>
+            <div class="chart-box" id="sales-trend-chart"></div>
+          </div>
+
+          <!-- Live Nuwara Eliya Weather Widget -->
+          <div class="weather-card" id="weather-widget">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <span style="font-size:11px; text-transform:uppercase; letter-spacing:0.14em; color:var(--gold-antique); font-weight:700;">Live Highland Weather</span>
+                <h3 class="serif-title" style="font-size:21px; margin-top:2px;">Nuwara Eliya · 1,868m</h3>
+              </div>
+              <button type="button" id="refresh-weather-btn" class="btn btn-outline btn-sm" title="Refresh Meteorological Data">↻ Sync</button>
+            </div>
+
+            <div class="weather-top">
+              <div class="weather-main-temp">
+                <div class="weather-icon-big" id="w-icon">⛅</div>
+                <div>
+                  <div class="weather-temp-num" id="w-temp">--°C</div>
+                  <div class="weather-cond-text" id="w-desc">Loading highland conditions...</div>
+                </div>
+              </div>
+              <div style="text-align:right; font-size:11.5px; color:var(--text-muted);" id="w-status">
+                Open-Meteo Live
+              </div>
+            </div>
+
+            <div class="weather-metrics-row">
+              <div class="weather-metric">
+                <span>Feels Like</span>
+                <strong id="w-feels">--°C</strong>
+              </div>
+              <div class="weather-metric">
+                <span>Humidity</span>
+                <strong id="w-humidity">--%</strong>
+              </div>
+              <div class="weather-metric">
+                <span>Wind</span>
+                <strong id="w-wind">-- km/h</strong>
+              </div>
+              <div class="weather-metric">
+                <span>Rain Prob</span>
+                <strong id="w-rain">--%</strong>
+              </div>
+            </div>
+
+            <div class="forecast-strip" id="w-forecast-strip"></div>
+          </div>
+        </div>
+
+        <!-- Recent Transactions Table -->
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+            <div>
+              <h3 class="serif-title" style="font-size:22px;">Recent Settled Transactions</h3>
+              <p style="font-size:12px; color:var(--text-muted);">Latest invoices finalized at the terminal</p>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="switchView('history')">View Full Ledger →</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Invoice #</th>
+                  <th>Date &amp; Time</th>
+                  <th>Order Type</th>
+                  <th>Guest</th>
+                  <th>Payment Mode</th>
+                  <th>Grand Total</th>
+                  <th>Receipt</th>
+                </tr>
+              </thead>
+              <tbody id="dashboard-recent-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           VIEW 2: POINT OF SALE (POS)
+           ==================================================================== -->
+      <section id="view-pos" class="view-section hidden">
+        <div class="pos-layout">
+          <!-- Left: Search, 11 Categories & Menu Cards -->
+          <div>
+            <div class="pos-controls">
+              <div class="search-input-wrap">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="pos-search-input" class="form-control" placeholder="Search dishes, beverages, or categories..." />
+              </div>
+              <div class="category-pills" id="pos-category-pills"></div>
+            </div>
+
+            <div class="menu-grid" id="pos-menu-grid"></div>
+          </div>
+
+          <!-- Right: Live Cart Panel (No Table Numbers, Deferred Invoice Numbering) -->
+          <aside class="cart-panel">
+            <div class="cart-header">
+              <div>
+                <h3>Current Order</h3>
+                <span style="font-size:11.5px; color:var(--text-muted);">No service charge applied</span>
+              </div>
+              <span class="pending-inv-badge" id="cart-invoice-status">Pending Settlement</span>
+            </div>
+
+            <!-- Order Type: Dine-in / Takeaway -->
+            <div class="order-type-toggle">
+              <button type="button" class="type-btn active" data-order-type="Dine-in">🍽️ Dine-in</button>
+              <button type="button" class="type-btn" data-order-type="Takeaway">🥡 Takeaway</button>
+            </div>
+
+            <!-- Optional Guest Name -->
+            <div>
+              <input type="text" id="cart-guest-name" class="form-control" placeholder="Guest Name (Optional)" style="padding: 9px 12px; font-size: 13px;" />
+            </div>
+
+            <!-- Cart Items -->
+            <div class="cart-items-list" id="cart-items-container"></div>
+
+            <!-- Totals Breakdown -->
+            <div class="cart-totals">
+              <div class="total-row">
+                <span>Subtotal</span>
+                <strong id="cart-subtotal">LKR 0.00</strong>
+              </div>
+              <div class="total-row hidden" id="cart-vat-row">
+                <span id="cart-vat-label">VAT (0%)</span>
+                <strong id="cart-vat-amount">LKR 0.00</strong>
+              </div>
+              <div class="total-row grand">
+                <span>Estimated Total</span>
+                <span id="cart-grand-total">LKR 0.00</span>
+              </div>
+            </div>
+
+            <div class="cart-actions">
+              <button type="button" id="clear-cart-btn" class="btn btn-danger">Clear</button>
+              <button type="button" id="proceed-checkout-btn" class="btn btn-gold" disabled>
+                Settle &amp; Bill →
+              </button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           VIEW 3: ORDER HISTORY
+           ==================================================================== -->
+      <section id="view-history" class="view-section hidden">
+        <div class="section-header">
+          <div>
+            <h2>Completed Order Ledger</h2>
+            <p>Search settled invoices by invoice number, guest name, order type, or payment mode</p>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <input type="text" id="history-search-input" class="form-control" placeholder="Search INV-XXXX or Guest..." style="width:240px;" />
+            <select id="history-payment-filter" class="form-control" style="width:180px;">
+              <option value="ALL">All Payment Modes</option>
+              <option value="Visa">Visa</option>
+              <option value="Mastercard">Mastercard</option>
+              <option value="American Express (Amex)">American Express (Amex)</option>
+              <option value="Bank Transfer">Bank Transfer</option>
+              <option value="Cash (LKR)">Cash (LKR)</option>
+              <option value="Cash (USD)">Cash (USD)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Invoice Number</th>
+                <th>Date / Time</th>
+                <th>Order Type</th>
+                <th>Guest Name</th>
+                <th>Payment Mode</th>
+                <th>Grand Total</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="history-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           VIEW 4: MENU MANAGEMENT
+           ==================================================================== -->
+      <section id="view-menu" class="view-section hidden">
+        <div class="section-header">
+          <div>
+            <h2>Culinary &amp; Beverage Catalogue</h2>
+            <p>Add new creations, update stock status, or remove items with instant POS synchronization</p>
+          </div>
+        </div>
+
+        <div class="mgmt-layout">
+          <!-- Add New Dish Form -->
+          <div class="card">
+            <h3 class="serif-title" style="font-size:23px; margin-bottom:14px;">Add New Menu Item</h3>
+            <form id="add-menu-form">
+              <div class="form-group">
+                <label class="form-label" for="new-item-name">Dish / Beverage Name</label>
+                <input type="text" id="new-item-name" class="form-control" placeholder="e.g., Highland Strawberry Pavlova" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="new-item-category">Category</label>
+                <select id="new-item-category" class="form-control" required></select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="new-item-price">Price (LKR)</label>
+                <input type="number" id="new-item-price" class="form-control" min="50" step="10" placeholder="e.g., 1850" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="new-item-icon">Icon / Emoji</label>
+                <select id="new-item-icon" class="form-control">
+                  <option value="🍽️">🍽️ Signature Plate</option>
+                  <option value="🥞">🥞 Breakfast / Waffles</option>
+                  <option value="🥗">🥗 Starter / Salad</option>
+                  <option value="🍛">🍛 Sri Lankan Curry / Main</option>
+                  <option value="🥩">🥩 Roast / Grill Main</option>
+                  <option value="🍝">🍝 Pasta</option>
+                  <option value="🥪">🥪 Sandwich</option>
+                  <option value="🍔">🍔 Gourmet Burger</option>
+                  <option value="🍰">🍰 Dessert / Cake</option>
+                  <option value="☕">☕ Hot Tea / Coffee</option>
+                  <option value="🧊">🧊 Cold Beverage / Shake</option>
+                  <option value="🍹">🍹 Fresh Highland Juice</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-gold" style="width:100%;">+ Add to Live Menu</button>
+            </form>
+          </div>
+
+          <!-- Existing Menu Items Table -->
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>Category</th>
+                  <th>Price (LKR)</th>
+                  <th>Availability</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="mgmt-menu-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           VIEW 5: SALES REPORTS
+           ==================================================================== -->
+      <section id="view-reports" class="view-section hidden">
+        <div class="section-header">
+          <div>
+            <h2>Financial &amp; Tax Summary Reports</h2>
+            <p>Cumulative sales performance, promotional discounts, VAT collected, and CSV export</p>
+          </div>
+          <button type="button" id="export-csv-btn" class="btn btn-gold">
+            ⬇️ Export CSV Report
+          </button>
+        </div>
+
+        <div class="kpi-grid" id="reports-kpis"></div>
+
+        <div class="dashboard-split">
+          <div class="card">
+            <h3 class="serif-title" style="font-size:22px; margin-bottom:14px;">Revenue by Payment Mode</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Payment Mode</th>
+                    <th>Orders</th>
+                    <th>Collected (LKR)</th>
+                  </tr>
+                </thead>
+                <tbody id="reports-payment-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="serif-title" style="font-size:22px; margin-bottom:14px;">Revenue by Dining Channel</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Order Type</th>
+                    <th>Orders</th>
+                    <th>Gross Share (LKR)</th>
+                  </tr>
+                </thead>
+                <tbody id="reports-channel-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           VIEW 6: SETTINGS
+           ==================================================================== -->
+      <section id="view-settings" class="view-section hidden">
+        <div class="section-header">
+          <div>
+            <h2>Terminal &amp; Receipt Configuration</h2>
+            <p>Customize brand header details, VAT rate, USD exchange rate, and thermal paper width</p>
+          </div>
+        </div>
+
+        <div class="settings-grid">
+          <div class="card">
+            <h3 class="serif-title" style="font-size:23px; margin-bottom:16px;">Restaurant &amp; Billing Settings</h3>
+            <form id="settings-form">
+              <div class="form-group">
+                <label class="form-label" for="set-name">Restaurant Name</label>
+                <input type="text" id="set-name" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="set-tagline">Tagline</label>
+                <input type="text" id="set-tagline" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="set-vat">VAT Percentage (%)</label>
+                <input type="number" id="set-vat" class="form-control" min="0" max="50" step="0.5" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="set-usd-rate">USD Exchange Rate (1 USD = ? LKR)</label>
+                <input type="number" id="set-usd-rate" class="form-control" min="50" max="2000" step="1" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="set-paper-width">Thermal Receipt Width</label>
+                <select id="set-paper-width" class="form-control">
+                  <option value="80mm">80mm Standard Thermal Roll</option>
+                  <option value="58mm">58mm Compact Thermal Roll</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-gold" style="width:100%;">Save Configuration</button>
+            </form>
+          </div>
+
+          <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <h3 class="serif-title" style="font-size:23px; margin-bottom:10px;">Data &amp; Terminal Maintenance</h3>
+              <p style="font-size:13px; color:var(--text-muted); line-height:1.6; margin-bottom:18px;">
+                All menu items, settled invoices, and terminal preferences are stored securely in your browser's local storage. Resetting demo data restores the original curated Nuwara Eliya menu and sample transactions.
+              </p>
+            </div>
+            <div style="padding-top:16px; border-top:1px solid var(--border-espresso);">
+              <button type="button" id="reset-demo-btn" class="btn btn-danger" style="width:100%;">
+                ⚠️ Reset Demo Data to Factory Defaults
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ========================================================================
+       CHECKOUT & MULTI-CURRENCY SETTLEMENT MODAL
+       ======================================================================== -->
+  <div id="checkout-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <h3>Settle Bill &amp; Generate Invoice</h3>
+          <span style="font-size:12px; color:var(--text-muted);">Unique INV-XXXX will lock upon settlement</span>
+        </div>
+        <button type="button" class="close-btn" onclick="closeModal('checkout-modal')">✕</button>
+      </div>
+
+      <!-- Optional Discount Percentage -->
+      <div class="form-group">
+        <label class="form-label" for="checkout-discount-pct">Optional Discount (%) — Shown on receipt only if &gt; 0%</label>
+        <div style="display:flex; gap:8px;">
+          <input type="number" id="checkout-discount-pct" class="form-control" min="0" max="100" step="1" value="0" placeholder="0" />
+          <button type="button" class="quick-cash-chip" onclick="setQuickDiscount(0)">0%</button>
+          <button type="button" class="quick-cash-chip" onclick="setQuickDiscount(5)">5%</button>
+          <button type="button" class="quick-cash-chip" onclick="setQuickDiscount(10)">10%</button>
+          <button type="button" class="quick-cash-chip" onclick="setQuickDiscount(15)">15%</button>
+        </div>
+      </div>
+
+      <!-- Checkout Financial Summary (No Service Charge) -->
+      <div class="checkout-summary-box">
+        <div class="total-row">
+          <span>Order Subtotal</span>
+          <strong id="chk-subtotal">LKR 0.00</strong>
+        </div>
+        <div class="total-row hidden" id="chk-discount-row" style="color: var(--success);">
+          <span id="chk-discount-label">Discount (0%)</span>
+          <strong id="chk-discount-amount">- LKR 0.00</strong>
+        </div>
+        <div class="total-row hidden" id="chk-vat-row">
+          <span id="chk-vat-label">VAT (0%)</span>
+          <strong id="chk-vat-amount">LKR 0.00</strong>
+        </div>
+        <div class="total-row grand">
+          <span>Grand Total Due</span>
+          <span id="chk-grand-total">LKR 0.00</span>
+        </div>
+      </div>
+
+      <!-- 6 Extended Payment Modes -->
+      <label class="form-label">Select Payment Mode</label>
+      <div class="payment-modes-grid" id="payment-modes-grid">
+        <button type="button" class="pay-mode-btn active" data-mode="Visa">💳 Visa</button>
+        <button type="button" class="pay-mode-btn" data-mode="Mastercard">💳 Mastercard</button>
+        <button type="button" class="pay-mode-btn" data-mode="American Express (Amex)">💳 Amex</button>
+        <button type="button" class="pay-mode-btn" data-mode="Bank Transfer">🏦 Bank Transfer</button>
+        <button type="button" class="pay-mode-btn" data-mode="Cash (LKR)">💵 Cash (LKR)</button>
+        <button type="button" class="pay-mode-btn" data-mode="Cash (USD)">💲 Cash (USD)</button>
+      </div>
+
+      <!-- Cash (LKR) Tendered Panel -->
+      <div id="cash-lkr-panel" class="hidden" style="margin-bottom:16px;">
+        <label class="form-label" for="tendered-lkr-input">Cash Tendered (LKR)</label>
+        <input type="number" id="tendered-lkr-input" class="form-control" min="0" step="10" placeholder="Enter cash received in LKR" />
+        <div class="quick-cash-row" id="quick-lkr-buttons"></div>
+        <div id="lkr-change-feedback" class="change-box invalid">
+          <span>Insufficient Cash Tendered</span>
+          <span>LKR 0.00</span>
+        </div>
+      </div>
+
+      <!-- Cash (USD) Tendered Panel -->
+      <div id="cash-usd-panel" class="hidden" style="margin-bottom:16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; background:var(--gold-dim); border:1px solid var(--border-strong); padding:9px 12px; border-radius:var(--radius-sm); margin-bottom:10px; font-size:12.5px;">
+          <span>Converted Total (<span id="usd-rate-display">1 USD = 300 LKR</span>):</span>
+          <strong style="color:var(--gold-highlight); font-size:14.5px;" id="chk-usd-due">$0.00 USD</strong>
+        </div>
+        <label class="form-label" for="tendered-usd-input">Cash Tendered (USD)</label>
+        <input type="number" id="tendered-usd-input" class="form-control" min="0" step="1" placeholder="Enter cash received in USD" />
+        <div id="usd-change-feedback" class="change-box invalid">
+          <span>Insufficient USD Tendered</span>
+          <span>$0.00 USD</span>
+        </div>
+      </div>
+
+      <button type="button" id="confirm-settle-btn" class="btn btn-gold" style="width:100%; padding:13px; font-size:14.5px;">
+        ✓ Confirm Settlement &amp; View Receipt
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       THERMAL RECEIPT PREVIEW & SINGLE-PAGE PRINT MODAL
+       ======================================================================== -->
+  <div id="receipt-modal" class="modal-backdrop hidden">
+    <div class="modal-box receipt-modal-box">
+      <div class="modal-header no-print">
+        <h3>Thermal Receipt Preview</h3>
+        <button type="button" class="close-btn" onclick="closeModal('receipt-modal')">✕</button>
+      </div>
+
+      <div class="receipt-stage">
+        <div id="printable-receipt-area"></div>
+      </div>
+
+      <div class="no-print" style="display:grid; grid-template-columns: 1fr 1.6fr; gap:10px;">
+        <button type="button" class="btn btn-outline" onclick="closeModal('receipt-modal')">Close</button>
+        <button type="button" id="print-receipt-btn" class="btn btn-gold">
+          🖨️ Print Receipt / Save PDF
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container"></div>
+
+  <script>
+    /* ==========================================================================
+       MODULAR ES6+ POS & BILLING ENGINE — THE RUSTIQUE RESTAURANT
+       ========================================================================== */
+    (() => {
+      'use strict';
+
+      // ------------------------------------------------------------------------
+      // 1. CONSTANTS & DEFAULT DATA
+      // ------------------------------------------------------------------------
+      const STORAGE_KEYS = {
+        AUTH: 'rustique_pos_auth_v1',
+        MENU: 'rustique_pos_menu_v1',
+        INVOICES: 'rustique_pos_invoices_v1',
+        SETTINGS: 'rustique_pos_settings_v1',
+        WEATHER: 'rustique_pos_weather_v1'
+      };
+
+      const CATEGORIES = [
+        'All',
+        'Breakfast',
+        'Starters',
+        'Main Courses',
+        'Pasta',
+        'Sandwiches',
+        'Burgers',
+        'Desserts',
+        'Hot Beverages',
+        'Cold Beverages',
+        'Fresh Juices'
+      ];
+
+      const DEFAULT_SETTINGS = {
+        restaurantName: 'The Rustique Restaurant',
+        tagline: 'EXODUS DINING · NUWARA ELIYA',
+        address: 'No. 62/A Bonavista Rd, Nuwara Eliya',
+        vatPercent: 0,
+        usdRate: 300,
+        paperWidth: '80mm'
+      };
+
+      const DEFAULT_MENU = [
+        // Breakfast
+        { id: 'm1', name: 'Traditional Sri Lankan Hopper & Sambol Platter', category: 'Breakfast', price: 1450, icon: '🥞', available: true },
+        { id: 'm2', name: 'String Hoppers with Chicken Curry & Pol Sambol', category: 'Breakfast', price: 1650, icon: '🍛', available: true },
+        { id: 'm3', name: 'Highland Berry & Honey Waffle Stack', category: 'Breakfast', price: 1750, icon: '🧇', available: true },
+        { id: 'm4', name: 'Exodus English Highland Breakfast', category: 'Breakfast', price: 2250, icon: '🍳', available: true },
+
+        // Starters
+        { id: 'm5', name: 'Garlic Herb & Heirloom Tomato Bruschetta', category: 'Starters', price: 1250, icon: '🥖', available: true },
+        { id: 'm6', name: 'Roasted Nuwara Eliya Pumpkin & Ginger Soup', category: 'Starters', price: 1150, icon: '🥣', available: true },
+        { id: 'm7', name: 'Crispy Devilled Calamari Rings', category: 'Starters', price: 1950, icon: '🦑', available: true },
+
+        // Main Courses
+        { id: 'm8', name: 'Boutique Sri Lankan Rice & Curry Feast', category: 'Main Courses', price: 2650, icon: '🍛', available: true },
+        { id: 'm9', name: 'Ceylon Black Pepper Pork Belly & Herb Mash', category: 'Main Courses', price: 3250, icon: '🥩', available: true },
+        { id: 'm10', name: 'Pan-Seared Highland Trout with Lemon Butter', category: 'Main Courses', price: 3650, icon: '🐟', available: true },
+        { id: 'm11', name: 'Slow-Roasted Herb Half Chicken', category: 'Main Courses', price: 2950, icon: '🍗', available: true },
+
+        // Pasta
+        { id: 'm12', name: 'Creamy Wild Mushroom & Truffle Tagliatelle', category: 'Pasta', price: 2450, icon: '🍝', available: true },
+        { id: 'm13', name: 'Spaghetti Aglio e Olio with Chargrilled Prawns', category: 'Pasta', price: 2750, icon: '🍤', available: true },
+
+        // Sandwiches
+        { id: 'm14', name: 'The Rustique Triple-Decker Club Sandwich', category: 'Sandwiches', price: 1850, icon: '🥪', available: true },
+        { id: 'm15', name: 'Smoked Chicken & Caramelized Onion Panini', category: 'Sandwiches', price: 1750, icon: '🥖', available: true },
+
+        // Burgers
+        { id: 'm16', name: 'Gourmet Highland Beef & Aged Cheddar Burger', category: 'Burgers', price: 2550, icon: '🍔', available: true },
+        { id: 'm17', name: 'Crispy Buttermilk Spiced Chicken Burger', category: 'Burgers', price: 2250, icon: '🍔', available: true },
+
+        // Desserts
+        { id: 'm18', name: 'Warm Valrhona Chocolate Lava Cake', category: 'Desserts', price: 1550, icon: '🍰', available: true },
+        { id: 'm19', name: 'Nuwara Eliya Fresh Strawberry & Cream Tart', category: 'Desserts', price: 1450, icon: '🍓', available: true },
+        { id: 'm20', name: 'Ceylon Kithul Treacle & Curd Parfait', category: 'Desserts', price: 1250, icon: '🍨', available: true },
+
+        // Hot Beverages
+        { id: 'm21', name: 'Single-Estate Nuwara Eliya BOPF Black Tea Pot', category: 'Hot Beverages', price: 850, icon: '🫖', available: true },
+        { id: 'm22', name: 'Spiced Ceylon Cinnamon Cappuccino', category: 'Hot Beverages', price: 950, icon: '☕', available: true },
+        { id: 'm23', name: 'Velvet Highland Hot Chocolate', category: 'Hot Beverages', price: 1050, icon: '🍫', available: true },
+
+        // Cold Beverages
+        { id: 'm24', name: 'Iced Milo & Madagascar Vanilla Cream Shake', category: 'Cold Beverages', price: 1150, icon: '🥤', available: true },
+        { id: 'm25', name: 'Peach & Ceylon Earl Grey Iced Tea', category: 'Cold Beverages', price: 850, icon: '🧊', available: true },
+
+        // Fresh Juices
+        { id: 'm26', name: 'Fresh Nuwara Eliya Highland Strawberry Juice', category: 'Fresh Juices', price: 980, icon: '🍓', available: true },
+        { id: 'm27', name: 'Freshly Pressed Passion Fruit & Lime Nectar', category: 'Fresh Juices', price: 880, icon: '🍹', available: true }
+      ];
+
+      function buildInitialSeedInvoices() {
+        const now = new Date();
+        const todayISO = (minsAgo) => new Date(now.getTime() - minsAgo * 60000).toISOString();
+        const pastDayISO = (daysAgo) => new Date(now.getTime() - daysAgo * 86400000).toISOString();
+
+        return [
+          {
+            invoiceNumber: 'INV-8410',
+            timestamp: todayISO(35),
+            orderType: 'Dine-in',
+            guestName: 'A. Perera',
+            items: [
+              { id: 'm8', name: 'Boutique Sri Lankan Rice & Curry Feast', price: 2650, qty: 2 },
+              { id: 'm21', name: 'Single-Estate Nuwara Eliya BOPF Black Tea Pot', price: 850, qty: 1 }
+            ],
+            subtotal: 6150,
+            discountPercent: 0,
+            discountAmount: 0,
+            vatPercent: 0,
+            vatAmount: 0,
+            grandTotal: 6150,
+            paymentMode: 'Visa',
+            tenderedDisplay: null,
+            changeDisplay: null
+          },
+          {
+            invoiceNumber: 'INV-8411',
+            timestamp: todayISO(95),
+            orderType: 'Dine-in',
+            guestName: 'Claire & Thomas',
+            items: [
+              { id: 'm10', name: 'Pan-Seared Highland Trout with Lemon Butter', price: 3650, qty: 1 },
+              { id: 'm12', name: 'Creamy Wild Mushroom & Truffle Tagliatelle', price: 2450, qty: 1 },
+              { id: 'm26', name: 'Fresh Nuwara Eliya Highland Strawberry Juice', price: 980, qty: 2 }
+            ],
+            subtotal: 8060,
+            discountPercent: 10,
+            discountAmount: 806,
+            vatPercent: 0,
+            vatAmount: 0,
+            grandTotal: 7254,
+            paymentMode: 'Cash (USD)',
+            tenderedDisplay: '$30.00 USD (LKR 9,000.00)',
+            changeDisplay: '$5.82 USD (LKR 1,746.00)'
+          },
+          {
+            invoiceNumber: 'INV-8412',
+            timestamp: todayISO(170),
+            orderType: 'Takeaway',
+            guestName: 'R. Silva',
+            items: [
+              { id: 'm16', name: 'Gourmet Highland Beef & Aged Cheddar Burger', price: 2550, qty: 2 },
+              { id: 'm24', name: 'Iced Milo & Madagascar Vanilla Cream Shake', price: 1150, qty: 2 }
+            ],
+            subtotal: 7400,
+            discountPercent: 0,
+            discountAmount: 0,
+            vatPercent: 0,
+            vatAmount: 0,
+            grandTotal: 7400,
+            paymentMode: 'Cash (LKR)',
+            tenderedDisplay: 'LKR 8,000.00',
+            changeDisplay: 'LKR 600.00'
+          },
+          {
+            invoiceNumber: 'INV-8405',
+            timestamp: pastDayISO(1),
+            orderType: 'Dine-in',
+            guestName: 'D. Jayawardena',
+            items: [
+              { id: 'm9', name: 'Ceylon Black Pepper Pork Belly & Herb Mash', price: 3250, qty: 3 }
+            ],
+            subtotal: 9750,
+            discountPercent: 0,
+            discountAmount: 0,
+            vatPercent: 0,
+            vatAmount: 0,
+            grandTotal: 9750,
+            paymentMode: 'Mastercard',
+            tenderedDisplay: null,
+            changeDisplay: null
+          },
+          {
+            invoiceNumber: 'INV-8401',
+            timestamp: pastDayISO(2),
+            orderType: 'Dine-in',
+            guestName: 'N. Fernando',
+            items: [
+              { id: 'm4', name: 'Exodus English Highland Breakfast', price: 2250, qty: 4 }
+            ],
+            subtotal: 9000,
+            discountPercent: 0,
+            discountAmount: 0,
+            vatPercent: 0,
+            vatAmount: 0,
+            grandTotal: 9000,
+            paymentMode: 'American Express (Amex)',
+            tenderedDisplay: null,
+            changeDisplay: null
+          }
+        ];
+      }
+
+      // ------------------------------------------------------------------------
+      // 2. APPLICATION STATE
+      // ------------------------------------------------------------------------
+      const state = {
+        activeView: 'dashboard',
+        menu: [],
+        invoices: [],
+        settings: { ...DEFAULT_SETTINGS },
+        pos: {
+          search: '',
+          category: 'All',
+          orderType: 'Dine-in',
+          guestName: '',
+          cart: [] // { id, name, price, qty }
+        },
+        checkout: {
+          discountPercent: 0,
+          paymentMode: 'Visa',
+          tenderedLkr: 0,
+          tenderedUsd: 0
+        }
+      };
+
+      // ------------------------------------------------------------------------
+      // 3. STORAGE & FORMATTING HELPERS
+      // ------------------------------------------------------------------------
+      function loadState() {
+        try {
+          const savedSettings = JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS));
+          state.settings = savedSettings ? { ...DEFAULT_SETTINGS, ...savedSettings } : { ...DEFAULT_SETTINGS };
+        } catch (e) {
+          state.settings = { ...DEFAULT_SETTINGS };
+        }
+
+        try {
+          const savedMenu = JSON.parse(localStorage.getItem(STORAGE_KEYS.MENU));
+          state.menu = Array.isArray(savedMenu) && savedMenu.length > 0 ? savedMenu : [...DEFAULT_MENU];
+        } catch (e) {
+          state.menu = [...DEFAULT_MENU];
+        }
+
+        try {
+          const savedInvoices = JSON.parse(localStorage.getItem(STORAGE_KEYS.INVOICES));
+          state.invoices = Array.isArray(savedInvoices) ? savedInvoices : buildInitialSeedInvoices();
+        } catch (e) {
+          state.invoices = buildInitialSeedInvoices();
+        }
+
+        persistAll();
+      }
+
+      function persistAll() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(state.settings));
+          localStorage.setItem(STORAGE_KEYS.MENU, JSON.stringify(state.menu));
+          localStorage.setItem(STORAGE_KEYS.INVOICES, JSON.stringify(state.invoices));
+        } catch (e) {
+          // Graceful fallback if storage quota exceeded
+        }
+      }
+
+      function formatLKR(amount) {
+        const num = Number(amount) || 0;
+        return 'LKR ' + num.toLocaleString('en-US', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+      }
+
+      function formatNum(amount) {
+        const num = Number(amount) || 0;
+        return num.toLocaleString('en-US', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+      }
+
+      function formatDateTime(isoString) {
+        const d = new Date(isoString);
+        return d.toLocaleString('en-GB', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: true
+        });
+      }
+
+      function showToast(message) {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.textContent = message;
+        container.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(6px)';
+          setTimeout(() => toast.remove(), 220);
+        }, 2800);
+      }
+
+      function generateUniqueInvoiceNumber() {
+        const existing = new Set(state.invoices.map(inv => inv.invoiceNumber));
+        let candidate = '';
+        do {
+          const rand = Math.floor(1000 + Math.random() * 9000);
+          candidate = `INV-${rand}`;
+        } while (existing.has(candidate));
+        return candidate;
+      }
+
+      // ------------------------------------------------------------------------
+      // 4. AUTHENTICATION & SESSION LOCK
+      // ------------------------------------------------------------------------
+      function initAuth() {
+        const authScreen = document.getElementById('auth-screen');
+        const appShell = document.getElementById('app-shell');
+        const isUnlocked = sessionStorage.getItem(STORAGE_KEYS.AUTH) === 'true';
+
+        if (isUnlocked) {
+          authScreen.classList.add('hidden');
+          appShell.classList.remove('hidden');
+        } else {
+          authScreen.classList.remove('hidden');
+          appShell.classList.add('hidden');
+        }
+
+        document.getElementById('login-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const user = document.getElementById('login-username').value.trim();
+          const pass = document.getElementById('login-password').value;
+          const errEl = document.getElementById('auth-error-msg');
+
+          if (user === 'Shan' && pass === 'Sherry@1121#') {
+            errEl.classList.add('hidden');
+            sessionStorage.setItem(STORAGE_KEYS.AUTH, 'true');
+            authScreen.classList.add('hidden');
+            appShell.classList.remove('hidden');
+            document.getElementById('login-password').value = '';
+            showToast('Welcome back, Operator Shan.');
+          } else {
+            errEl.classList.remove('hidden');
+          }
+        });
+
+        document.getElementById('lock-session-btn').addEventListener('click', () => {
+          sessionStorage.removeItem(STORAGE_KEYS.AUTH);
+          document.getElementById('login-username').value = '';
+          document.getElementById('login-password').value = '';
+          document.getElementById('auth-error-msg').classList.add('hidden');
+          appShell.classList.add('hidden');
+          authScreen.classList.remove('hidden');
+        });
+      }
+
+      // ------------------------------------------------------------------------
+      // 5. NAVIGATION & LIVE CLOCK
+      // ------------------------------------------------------------------------
+      window.switchView = function (viewName) {
+        state.activeView = viewName;
+        document.querySelectorAll('.nav-tab').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.view === viewName);
+        });
+        document.querySelectorAll('.view-section').forEach(sec => {
+          sec.classList.toggle('hidden', sec.id !== `view-${viewName}`);
+        });
+
+        if (viewName === 'dashboard') renderDashboard();
+        if (viewName === 'pos') renderPOS();
+        if (viewName === 'history') renderOrderHistory();
+        if (viewName === 'menu') renderMenuManagement();
+        if (viewName === 'reports') renderSalesReports();
+        if (viewName === 'settings') renderSettingsForm();
+      };
+
+      function startLiveClock() {
+        const update = () => {
+          const now = new Date();
+          document.getElementById('live-clock').textContent = now.toLocaleString('en-GB', {
+            weekday: 'short',
+            day: '2-digit',
+            month: 'short',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: true
+          });
+        };
+        update();
+        setInterval(update, 1000);
+      }
+
+      // ------------------------------------------------------------------------
+      // 6. VIEW 1: DASHBOARD & LIVE NUWARA ELIYA WEATHER
+      // ------------------------------------------------------------------------
+      function renderDashboard() {
+        const todayStr = new Date().toDateString();
+        const todaysInvoices = state.invoices.filter(inv => new Date(inv.timestamp).toDateString() === todayStr);
+
+        const grossSales = todaysInvoices.reduce((sum, inv) => sum + inv.grandTotal, 0);
+        const totalOrders = todaysInvoices.length;
+        const avgBill = totalOrders > 0 ? grossSales / totalOrders : 0;
+
+        const cashCollections = todaysInvoices
+          .filter(inv => inv.paymentMode.startsWith('Cash'))
+          .reduce((sum, inv) => sum + inv.grandTotal, 0);
+
+        const cardDigitalCollections = todaysInvoices
+          .filter(inv => !inv.paymentMode.startsWith('Cash'))
+          .reduce((sum, inv) => sum + inv.grandTotal, 0);
+
+        document.getElementById('dashboard-kpis').innerHTML = `
+          <div class="kpi-card">
+            <div class="kpi-label">Today's Gross Sales</div>
+            <div class="kpi-value gold">${formatLKR(grossSales)}</div>
+            <div class="kpi-sub">Settled boutique dining revenue</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Today's Total Orders</div>
+            <div class="kpi-value">${totalOrders}</div>
+            <div class="kpi-sub">Dine-in &amp; Takeaway bills</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Average Bill Value</div>
+            <div class="kpi-value">${formatLKR(avgBill)}</div>
+            <div class="kpi-sub">Per settled guest invoice</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Cash Collections</div>
+            <div class="kpi-value">${formatLKR(cashCollections)}</div>
+            <div class="kpi-sub">LKR &amp; USD drawer total</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Card / Digital Collections</div>
+            <div class="kpi-value">${formatLKR(cardDigitalCollections)}</div>
+            <div class="kpi-sub">Visa, MC, Amex &amp; Bank</div>
+          </div>
+        `;
+
+        renderSalesTrendChart();
+
+        const recentTbody = document.getElementById('dashboard-recent-tbody');
+        const recent = [...state.invoices]
+          .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
+          .slice(0, 6);
+
+        if (recent.length === 0) {
+          recentTbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:24px;">No settled transactions yet.</td></tr>`;
+          return;
+        }
+
+        recentTbody.innerHTML = recent.map(inv => `
+          <tr>
+            <td><strong style="color:var(--gold-highlight);">${inv.invoiceNumber}</strong></td>
+            <td>${formatDateTime(inv.timestamp)}</td>
+            <td><span class="pill-badge">${inv.orderType}</span></td>
+            <td>${inv.guestName ? escapeHtml(inv.guestName) : '<span style="color:var(--text-muted);">Walk-in Guest</span>'}</td>
+            <td>${escapeHtml(inv.paymentMode)}</td>
+            <td><strong>${formatLKR(inv.grandTotal)}</strong></td>
+            <td>
+              <button type="button" class="btn btn-outline btn-sm" onclick="openReceiptByInvoice('${inv.invoiceNumber}')">
+                🧾 Receipt
+              </button>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      function renderSalesTrendChart() {
+        const container = document.getElementById('sales-trend-chart');
+        const days = [];
+        for (let i = 6; i >= 0; i--) {
+          const d = new Date();
+          d.setDate(d.getDate() - i);
+          const dateKey = d.toDateString();
+          const label = d.toLocaleDateString('en-US', { weekday: 'short' });
+          const total = state.invoices
+            .filter(inv => new Date(inv.timestamp).toDateString() === dateKey)
+            .reduce((sum, inv) => sum + inv.grandTotal, 0);
+          days.push({ label, total });
+        }
+
+        const maxVal = Math.max(...days.map(d => d.total), 10000);
+        const svgW = 620;
+        const svgH = 210;
+        const padBottom = 34;
+        const padTop = 26;
+        const chartH = svgH - padBottom - padTop;
+        const colW = svgW / days.length;
+
+        const bars = days.map((d, idx) => {
+          const barH = Math.max((d.total / maxVal) * chartH, 6);
+          const x = idx * colW + colW * 0.24;
+          const w = colW * 0.52;
+          const y = padTop + (chartH - barH);
+          const shortVal = d.total >= 1000 ? `${(d.total / 1000).toFixed(1)}k` : `${d.total}`;
+
+          return `
+            <g>
+              <rect x="${x}" y="${y}" width="${w}" height="${barH}" rx="6" fill="url(#goldBarGrad)" />
+              <text x="${x + w / 2}" y="${y - 7}" text-anchor="middle" fill="#D4AF37" font-size="11" font-weight="700">${shortVal}</text>
+              <text x="${x + w / 2}" y="${svgH - 10}" text-anchor="middle" fill="#9B8875" font-size="11.5" font-weight="600">${d.label}</text>
+            </g>
+          `;
+        }).join('');
+
+        container.innerHTML = `
+          <svg viewBox="0 0 ${svgW} ${svgH}" width="100%" height="100%" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="goldBarGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#D4AF37" />
+                <stop offset="100%" stop-color="#7A5A26" />
+              </linearGradient>
+            </defs>
+            <line x1="12" y1="${padTop + chartH}" x2="${svgW - 12}" y2="${padTop + chartH}" stroke="rgba(197,160,89,0.22)" stroke-width="1" />
+            ${bars}
+          </svg>
+        `;
+      }
+
+      // Live Nuwara Eliya Weather via Open-Meteo (6.9708, 80.7829) with Local Cache Fallback
+      function mapWeatherCode(code) {
+        if (code === 0) return { icon: '☀️', text: 'Clear Highland Sky' };
+        if ([1, 2].includes(code)) return { icon: '⛅', text: 'Partly Cloudy' };
+        if (code === 3) return { icon: '☁️', text: 'Overcast Mist' };
+        if ([45, 48].includes(code)) return { icon: '🌫️', text: 'Nuwara Eliya Mountain Fog' };
+        if ([51, 53, 55, 61, 63, 65, 80, 81, 82].includes(code)) return { icon: '🌧️', text: 'Highland Rain Showers' };
+        if ([95, 96, 99].includes(code)) return { icon: '⛈️', text: 'Thunderstorm' };
+        return { icon: '🌤️', text: 'Cool Highland Breeze' };
+      }
+
+      function renderWeatherData(data, sourceLabel) {
+        if (!data || !data.current) return;
+        const cur = data.current;
+        const info = mapWeatherCode(cur.weather_code);
+
+        document.getElementById('w-icon').textContent = info.icon;
+        document.getElementById('w-temp').textContent = `${Math.round(cur.temperature_2m)}°C`;
+        document.getElementById('w-desc').textContent = info.text;
+        document.getElementById('w-feels').textContent = `${Math.round(cur.apparent_temperature)}°C`;
+        document.getElementById('w-humidity').textContent = `${cur.relative_humidity_2m}%`;
+        document.getElementById('w-wind').textContent = `${Math.round(cur.wind_speed_10m)} km/h`;
+        document.getElementById('w-rain').textContent = `${cur.precipitation_probability ?? 20}%`;
+        document.getElementById('w-status').textContent = sourceLabel;
+
+        const strip = document.getElementById('w-forecast-strip');
+        if (data.daily && Array.isArray(data.daily.time)) {
+          strip.innerHTML = data.daily.time.slice(0, 7).map((dateStr, idx) => {
+            const dObj = new Date(dateStr + 'T00:00:00');
+            const dayName = idx === 0 ? 'Today' : dObj.toLocaleDateString('en-US', { weekday: 'short' });
+            const wCode = data.daily.weather_code[idx];
+            const maxT = Math.round(data.daily.temperature_2m_max[idx]);
+            const minT = Math.round(data.daily.temperature_2m_min[idx]);
+            const mapped = mapWeatherCode(wCode);
+
+            return `
+              <div class="forecast-day">
+                <div class="f-day">${dayName}</div>
+                <div class="f-icon">${mapped.icon}</div>
+                <div class="f-temp">${maxT}° <span class="f-min">${minT}°</span></div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      async function fetchNuwaraEliyaWeather() {
+        const url = 'https://api.open-meteo.com/v1/forecast?latitude=6.9708&longitude=80.7829&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation_probability,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FColombo';
+
+        try {
+          const response = await fetch(url);
+          if (!response.ok) throw new Error('Weather API unavailable');
+          const data = await response.json();
+          localStorage.setItem(STORAGE_KEYS.WEATHER, JSON.stringify(data));
+          renderWeatherData(data, 'Open-Meteo Live');
+        } catch (err) {
+          // Graceful localStorage or highland seasonal fallback with zero console noise
+          try {
+            const cached = JSON.parse(localStorage.getItem(STORAGE_KEYS.WEATHER));
+            if (cached && cached.current) {
+              renderWeatherData(cached, 'Cached Highland Feed');
+              return;
+            }
+          } catch (e) {
+            // Ignore parse error
+          }
+
+          const fallbackData = {
+            current: {
+              temperature_2m: 17,
+              apparent_temperature: 16,
+              relative_humidity_2m: 82,
+              precipitation_probability: 30,
+              weather_code: 2,
+              wind_speed_10m: 11
+            },
+            daily: {
+              time: Array.from({ length: 7 }, (_, i) => {
+                const d = new Date(Date.now() + i * 86400000);
+                return d.toISOString().split('T')[0];
+              }),
+              weather_code: [2, 61, 3, 2, 1, 61, 2],
+              temperature_2m_max: [19, 18, 18, 20, 20, 18, 19],
+              temperature_2m_min: [12, 12, 11, 12, 12, 11, 12]
+            }
+          };
+          renderWeatherData(fallbackData, 'Highland Climate Baseline');
+        }
+      }
+
+      // ------------------------------------------------------------------------
+      // 7. VIEW 2: POINT OF SALE (POS) & LIVE CART
+      // ------------------------------------------------------------------------
+      function renderPOS() {
+        // Category Pills
+        const pillsWrap = document.getElementById('pos-category-pills');
+        pillsWrap.innerHTML = CATEGORIES.map(cat => `
+          <button type="button" class="cat-pill ${state.pos.category === cat ? 'active' : ''}" data-cat="${cat}">
+            ${cat}
+          </button>
+        `).join('');
+
+        pillsWrap.querySelectorAll('.cat-pill').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.pos.category = btn.dataset.cat;
+            renderPOS();
+          });
+        });
+
+        // Filtered Menu Cards
+        const query = state.pos.search.trim().toLowerCase();
+        const filtered = state.menu.filter(item => {
+          const matchCat = state.pos.category === 'All' || item.category === state.pos.category;
+          const matchSearch = !query || item.name.toLowerCase().includes(query) || item.category.toLowerCase().includes(query);
+          return matchCat && matchSearch;
+        });
+
+        const grid = document.getElementById('pos-menu-grid');
+        if (filtered.length === 0) {
+          grid.innerHTML = `
+            <div class="card" style="grid-column: 1 / -1; text-align:center; padding:38px; color:var(--text-muted);">
+              No culinary items match your current filter.
+            </div>
+          `;
+        } else {
+          grid.innerHTML = filtered.map(item => `
+            <div class="menu-card ${item.available ? '' : 'unavailable'}" onclick="addToCart('${item.id}')">
+              <div>
+                <div class="menu-card-top">
+                  <div class="menu-emoji">${item.icon || '🍽️'}</div>
+                  <span class="stock-badge ${item.available ? 'in' : 'out'}">
+                    ${item.available ? 'In Stock' : 'Unavailable'}
+                  </span>
+                </div>
+                <div class="menu-name" style="margin-top:10px;">${escapeHtml(item.name)}</div>
+                <div class="menu-cat-tag">${escapeHtml(item.category)}</div>
+              </div>
+              <div class="menu-card-bottom">
+                <span class="menu-price">${formatLKR(item.price)}</span>
+                <span class="add-indicator">+</span>
+              </div>
+            </div>
+          `).join('');
+        }
+
+        renderCart();
+      }
+
+      window.addToCart = function (itemId) {
+        const item = state.menu.find(m => m.id === itemId);
+        if (!item || !item.available) {
+          showToast('This item is currently marked unavailable.');
+          return;
+        }
+
+        const existing = state.pos.cart.find(c => c.id === itemId);
+        if (existing) {
+          existing.qty += 1;
+        } else {
+          state.pos.cart.push({
+            id: item.id,
+            name: item.name,
+            price: item.price,
+            qty: 1
+          });
+        }
+        renderCart();
+      };
+
+      window.updateCartQty = function (itemId, delta) {
+        const idx = state.pos.cart.findIndex(c => c.id === itemId);
+        if (idx === -1) return;
+        state.pos.cart[idx].qty += delta;
+        if (state.pos.cart[idx].qty <= 0) {
+          state.pos.cart.splice(idx, 1);
+        }
+        renderCart();
+      };
+
+      function calculateCartMetrics(discountPct = 0) {
+        const subtotal = state.pos.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+        const safeDiscPct = Math.min(Math.max(Number(discountPct) || 0, 0), 100);
+        const discountAmount = Math.round((subtotal * safeDiscPct) * 100) / 10000;
+        const discountedBase = Math.max(subtotal - discountAmount, 0);
+        const vatPercent = Number(state.settings.vatPercent) || 0;
+        const vatAmount = Math.round((discountedBase * vatPercent) * 100) / 10000;
+        // Strict Rule: NO Service Charge anywhere
+        const grandTotal = Math.round((discountedBase + vatAmount) * 100) / 100;
+
+        return {
+          subtotal,
+          discountPercent: safeDiscPct,
+          discountAmount,
+          vatPercent,
+          vatAmount,
+          grandTotal
+        };
+      }
+
+      function renderCart() {
+        const container = document.getElementById('cart-items-container');
+        const settleBtn = document.getElementById('proceed-checkout-btn');
+
+        // Always keep deferred invoice status while building in cart
+        document.getElementById('cart-invoice-status').textContent = 'Pending Settlement';
+
+        if (state.pos.cart.length === 0) {
+          container.innerHTML = `
+            <div class="cart-empty">
+              Select dishes or beverages from the highland menu to begin an order.
+            </div>
+          `;
+          settleBtn.disabled = true;
+        } else {
+          container.innerHTML = state.pos.cart.map(item => `
+            <div class="cart-item">
+              <div class="cart-item-info">
+                <div class="cart-item-title">${escapeHtml(item.name)}</div>
+                <div class="cart-item-unit">${formatLKR(item.price)} × ${item.qty} = <strong style="color:var(--gold-highlight);">${formatLKR(item.price * item.qty)}</strong></div>
+              </div>
+              <div class="qty-controls">
+                <button type="button" class="qty-btn" onclick="updateCartQty('${item.id}', -1)">−</button>
+                <span class="qty-val">${item.qty}</span>
+                <button type="button" class="qty-btn" onclick="updateCartQty('${item.id}', 1)">+</button>
+              </div>
+            </div>
+          `).join('');
+          settleBtn.disabled = false;
+        }
+
+        const metrics = calculateCartMetrics(0);
+        document.getElementById('cart-subtotal').textContent = formatLKR(metrics.subtotal);
+
+        const vatRow = document.getElementById('cart-vat-row');
+        if (metrics.vatPercent > 0) {
+          vatRow.classList.remove('hidden');
+          document.getElementById('cart-vat-label').textContent = `VAT (${metrics.vatPercent}%)`;
+          document.getElementById('cart-vat-amount').textContent = formatLKR(metrics.vatAmount);
+        } else {
+          vatRow.classList.add('hidden');
+        }
+
+        document.getElementById('cart-grand-total').textContent = formatLKR(metrics.grandTotal);
+      }
+
+      // ------------------------------------------------------------------------
+      // 8. CHECKOUT MODAL & MULTI-CURRENCY SETTLEMENT
+      // ------------------------------------------------------------------------
+      function openCheckoutModal() {
+        if (state.pos.cart.length === 0) return;
+        state.checkout.discountPercent = 0;
+        state.checkout.paymentMode = 'Visa';
+        state.checkout.tenderedLkr = 0;
+        state.checkout.tenderedUsd = 0;
+
+        document.getElementById('checkout-discount-pct').value = '0';
+        document.getElementById('tendered-lkr-input').value = '';
+        document.getElementById('tendered-usd-input').value = '';
+
+        document.querySelectorAll('.pay-mode-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.mode === 'Visa');
+        });
+
+        updateCheckoutCalculations();
+        document.getElementById('checkout-modal').classList.remove('hidden');
+      }
+
+      window.setQuickDiscount = function (pct) {
+        document.getElementById('checkout-discount-pct').value = pct;
+        state.checkout.discountPercent = pct;
+        updateCheckoutCalculations();
+      };
+
+      function updateCheckoutCalculations() {
+        const discVal = parseFloat(document.getElementById('checkout-discount-pct').value) || 0;
+        state.checkout.discountPercent = Math.min(Math.max(discVal, 0), 100);
+
+        const m = calculateCartMetrics(state.checkout.discountPercent);
+        document.getElementById('chk-subtotal').textContent = formatLKR(m.subtotal);
+
+        // Conditional Discount Line Item (Only shown if > 0)
+        const discRow = document.getElementById('chk-discount-row');
+        if (m.discountPercent > 0 && m.discountAmount > 0) {
+          discRow.classList.remove('hidden');
+          document.getElementById('chk-discount-label').textContent = `Discount (${m.discountPercent}%)`;
+          document.getElementById('chk-discount-amount').textContent = `- ${formatLKR(m.discountAmount)}`;
+        } else {
+          discRow.classList.add('hidden');
+        }
+
+        // Conditional VAT Line Item
+        const vatRow = document.getElementById('chk-vat-row');
+        if (m.vatPercent > 0) {
+          vatRow.classList.remove('hidden');
+          document.getElementById('chk-vat-label').textContent = `VAT (${m.vatPercent}%)`;
+          document.getElementById('chk-vat-amount').textContent = formatLKR(m.vatAmount);
+        } else {
+          vatRow.classList.add('hidden');
+        }
+
+        document.getElementById('chk-grand-total').textContent = formatLKR(m.grandTotal);
+
+        const mode = state.checkout.paymentMode;
+        const lkrPanel = document.getElementById('cash-lkr-panel');
+        const usdPanel = document.getElementById('cash-usd-panel');
+        const confirmBtn = document.getElementById('confirm-settle-btn');
+
+        lkrPanel.classList.add('hidden');
+        usdPanel.classList.add('hidden');
+
+        if (mode === 'Cash (LKR)') {
+          lkrPanel.classList.remove('hidden');
+          renderQuickLkrButtons(m.grandTotal);
+
+          const tendered = parseFloat(document.getElementById('tendered-lkr-input').value) || 0;
+          state.checkout.tenderedLkr = tendered;
+          const diff = tendered - m.grandTotal;
+          const fb = document.getElementById('lkr-change-feedback');
+
+          if (tendered >= m.grandTotal && m.grandTotal > 0) {
+            fb.className = 'change-box valid';
+            fb.innerHTML = `<span>Change Due (LKR)</span><span>${formatLKR(diff)}</span>`;
+            confirmBtn.disabled = false;
+          } else {
+            fb.className = 'change-box invalid';
+            fb.innerHTML = `<span>Insufficient Cash (Shortfall)</span><span>${formatLKR(Math.abs(diff))}</span>`;
+            confirmBtn.disabled = true;
+          }
+        } else if (mode === 'Cash (USD)') {
+          usdPanel.classList.remove('hidden');
+          const rate = Number(state.settings.usdRate) || 300;
+          const usdDue = Math.ceil((m.grandTotal / rate) * 100) / 100;
+
+          document.getElementById('usd-rate-display').textContent = `1 USD = ${rate} LKR`;
+          document.getElementById('chk-usd-due').textContent = `$${usdDue.toFixed(2)} USD`;
+
+          const tenderedUsd = parseFloat(document.getElementById('tendered-usd-input').value) || 0;
+          state.checkout.tenderedUsd = tenderedUsd;
+          const diffUsd = tenderedUsd - usdDue;
+          const fb = document.getElementById('usd-change-feedback');
+
+          if (tenderedUsd >= usdDue && usdDue > 0) {
+            const changeLkrEq = diffUsd * rate;
+            fb.className = 'change-box valid';
+            fb.innerHTML = `<span>Change Due</span><span>$${diffUsd.toFixed(2)} USD (${formatLKR(changeLkrEq)})</span>`;
+            confirmBtn.disabled = false;
+          } else {
+            fb.className = 'change-box invalid';
+            fb.innerHTML = `<span>Insufficient USD Tendered</span><span>$${Math.abs(diffUsd).toFixed(2)} USD short</span>`;
+            confirmBtn.disabled = true;
+          }
+        } else {
+          confirmBtn.disabled = false;
+        }
+      }
+
+      function renderQuickLkrButtons(grandTotal) {
+        const wrap = document.getElementById('quick-lkr-buttons');
+        const exact = Math.ceil(grandTotal);
+        const next1000 = Math.ceil(grandTotal / 1000) * 1000;
+        const next5000 = Math.ceil(grandTotal / 5000) * 5000;
+        const candidates = Array.from(new Set([exact, next1000, next5000, next5000 + 5000]));
+
+        wrap.innerHTML = candidates.map(val => `
+          <button type="button" class="quick-cash-chip" onclick="setQuickLkr(${val})">
+            ${formatLKR(val)}
+          </button>
+        `).join('');
+      }
+
+      window.setQuickLkr = function (amount) {
+        document.getElementById('tendered-lkr-input').value = amount;
+        updateCheckoutCalculations();
+      };
+
+      function confirmSettlement() {
+        const m = calculateCartMetrics(state.checkout.discountPercent);
+        const mode = state.checkout.paymentMode;
+        let tenderedDisplay = null;
+        let changeDisplay = null;
+
+        if (mode === 'Cash (LKR)') {
+          if (state.checkout.tenderedLkr < m.grandTotal) return;
+          const changeLkr = state.checkout.tenderedLkr - m.grandTotal;
+          tenderedDisplay = formatLKR(state.checkout.tenderedLkr);
+          changeDisplay = formatLKR(changeLkr);
+        } else if (mode === 'Cash (USD)') {
+          const rate = Number(state.settings.usdRate) || 300;
+          const usdDue = Math.ceil((m.grandTotal / rate) * 100) / 100;
+          if (state.checkout.tenderedUsd < usdDue) return;
+          const changeUsd = state.checkout.tenderedUsd - usdDue;
+          const changeLkrEq = changeUsd * rate;
+          tenderedDisplay = `$${state.checkout.tenderedUsd.toFixed(2)} USD (${formatLKR(state.checkout.tenderedUsd * rate)})`;
+          changeDisplay = `$${changeUsd.toFixed(2)} USD (${formatLKR(changeLkrEq)})`;
+        }
+
+        // Deferred Invoice Numbering: Generate & lock unique INV-XXXX ONLY upon settlement
+        const lockedInvoiceNumber = generateUniqueInvoiceNumber();
+
+        const completedInvoice = {
+          invoiceNumber: lockedInvoiceNumber,
+          timestamp: new Date().toISOString(),
+          orderType: state.pos.orderType,
+          guestName: document.getElementById('cart-guest-name').value.trim(),
+          items: state.pos.cart.map(c => ({ ...c })),
+          subtotal: m.subtotal,
+          discountPercent: m.discountPercent,
+          discountAmount: m.discountAmount,
+          vatPercent: m.vatPercent,
+          vatAmount: m.vatAmount,
+          grandTotal: m.grandTotal,
+          paymentMode: mode,
+          tenderedDisplay,
+          changeDisplay
+        };
+
+        state.invoices.unshift(completedInvoice);
+        persistAll();
+
+        // Reset Active Cart
+        state.pos.cart = [];
+        document.getElementById('cart-guest-name').value = '';
+        renderCart();
+
+        closeModal('checkout-modal');
+        showToast(`Invoice ${lockedInvoiceNumber} settled successfully.`);
+        renderReceiptModal(completedInvoice);
+      }
+
+      // ------------------------------------------------------------------------
+      // 9. THERMAL RECEIPT RENDERER & SINGLE-PAGE PRINT
+      // ------------------------------------------------------------------------
+      window.openReceiptByInvoice = function (invoiceNumber) {
+        const inv = state.invoices.find(i => i.invoiceNumber === invoiceNumber);
+        if (!inv) return;
+        renderReceiptModal(inv);
+      };
+
+      function renderReceiptModal(inv) {
+        const rcpEl = document.getElementById('printable-receipt-area');
+        rcpEl.className = state.settings.paperWidth === '58mm' ? 'width-58mm' : '';
+
+        const itemsHtml = inv.items.map(item => `
+          <div class="rcp-grid-row">
+            <span>${escapeHtml(item.name)}</span>
+            <span>${item.qty}</span>
+            <span>${formatNum(item.price)}</span>
+            <span>${formatNum(item.price * item.qty)}</span>
+          </div>
+        `).join('');
+
+        // Discount shown ONLY if > 0
+        const discountLine = inv.discountPercent > 0 && inv.discountAmount > 0
+          ? `<div class="rcp-total-line"><span>Discount (${inv.discountPercent}%)</span><span>-${formatLKR(inv.discountAmount)}</span></div>`
+          : '';
+
+        // VAT shown ONLY if > 0%
+        const vatLine = inv.vatPercent > 0
+          ? `<div class="rcp-total-line"><span>VAT (${inv.vatPercent}%)</span><span>${formatLKR(inv.vatAmount)}</span></div>`
+          : '';
+
+        // Guest Name shown ONLY if entered
+        const guestMeta = inv.guestName
+          ? `<div class="rcp-meta-row"><span>Guest Name</span><strong>${escapeHtml(inv.guestName)}</strong></div>`
+          : '';
+
+        // Cash Tendered & Change Due shown for Cash LKR and Cash USD
+        const cashDetails = inv.tenderedDisplay
+          ? `
+            <div class="rcp-total-line"><span>Cash Tendered</span><span>${escapeHtml(inv.tenderedDisplay)}</span></div>
+            <div class="rcp-total-line"><span>Change Due</span><strong>${escapeHtml(inv.changeDisplay)}</strong></div>
+          `
+          : '';
+
+        rcpEl.innerHTML = `
+          <div class="rcp-header">
+            <div class="rcp-title">${escapeHtml(state.settings.restaurantName)}</div>
+            <div class="rcp-tagline">${escapeHtml(state.settings.tagline)}</div>
+            <div class="rcp-address">${escapeHtml(state.settings.address)}</div>
+          </div>
+
+          <div class="rcp-meta">
+            <div class="rcp-meta-row"><span>Invoice No</span><strong>${escapeHtml(inv.invoiceNumber)}</strong></div>
+            <div class="rcp-meta-row"><span>Date &amp; Time</span><strong>${formatDateTime(inv.timestamp)}</strong></div>
+            <div class="rcp-meta-row"><span>Order Type</span><strong>${escapeHtml(inv.orderType)}</strong></div>
+            ${guestMeta}
+          </div>
+
+          <div class="rcp-grid-head">
+            <span>ITEM</span>
+            <span>QTY</span>
+            <span>PRICE</span>
+            <span>AMOUNT</span>
+          </div>
+
+          <div>
+            ${itemsHtml}
+          </div>
+
+          <div class="rcp-totals">
+            <div class="rcp-total-line"><span>Subtotal</span><span>${formatLKR(inv.subtotal)}</span></div>
+            ${discountLine}
+            ${vatLine}
+            <div class="rcp-total-line grand">
+              <span>GRAND TOTAL</span>
+              <span>${formatLKR(inv.grandTotal)}</span>
+            </div>
+          </div>
+
+          <div class="rcp-payment-box">
+            <div class="rcp-total-line"><span>Payment Mode</span><strong>${escapeHtml(inv.paymentMode)}</strong></div>
+            ${cashDetails}
+          </div>
+
+          <div class="rcp-footer">
+            "Thank you for dining with us. Flavors Worth the Journey."
+          </div>
+        `;
+
+        document.getElementById('receipt-modal').classList.remove('hidden');
+      }
+
+      window.closeModal = function (id) {
+        document.getElementById(id).classList.add('hidden');
+      };
+
+      // ------------------------------------------------------------------------
+      // 10. VIEW 3: ORDER HISTORY
+      // ------------------------------------------------------------------------
+      function renderOrderHistory() {
+        const search = document.getElementById('history-search-input').value.trim().toLowerCase();
+        const modeFilter = document.getElementById('history-payment-filter').value;
+
+        const filtered = state.invoices.filter(inv => {
+          const matchMode = modeFilter === 'ALL' || inv.paymentMode === modeFilter;
+          const matchText = !search ||
+            inv.invoiceNumber.toLowerCase().includes(search) ||
+            (inv.guestName && inv.guestName.toLowerCase().includes(search)) ||
+            inv.orderType.toLowerCase().includes(search);
+          return matchMode && matchText;
+        });
+
+        const tbody = document.getElementById('history-tbody');
+        if (filtered.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:26px;">No matching invoices found.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = filtered.map(inv => `
+          <tr>
+            <td><strong style="color:var(--gold-highlight);">${inv.invoiceNumber}</strong></td>
+            <td>${formatDateTime(inv.timestamp)}</td>
+            <td><span class="pill-badge">${inv.orderType}</span></td>
+            <td>${inv.guestName ? escapeHtml(inv.guestName) : '<span style="color:var(--text-muted);">—</span>'}</td>
+            <td>${escapeHtml(inv.paymentMode)}</td>
+            <td><strong>${formatLKR(inv.grandTotal)}</strong></td>
+            <td>
+              <button type="button" class="btn btn-outline btn-sm" onclick="openReceiptByInvoice('${inv.invoiceNumber}')">
+                🖨️ Reprint Receipt
+              </button>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      // ------------------------------------------------------------------------
+      // 11. VIEW 4: MENU MANAGEMENT
+      // ------------------------------------------------------------------------
+      function renderMenuManagement() {
+        const catSelect = document.getElementById('new-item-category');
+        if (catSelect.options.length === 0) {
+          catSelect.innerHTML = CATEGORIES.filter(c => c !== 'All')
+            .map(c => `<option value="${c}">${c}</option>`)
+            .join('');
+        }
+
+        const tbody = document.getElementById('mgmt-menu-tbody');
+        tbody.innerHTML = state.menu.map(item => `
+          <tr>
+            <td>
+              <div style="display:flex; align-items:center; gap:10px;">
+                <span style="font-size:20px;">${item.icon || '🍽️'}</span>
+                <strong>${escapeHtml(item.name)}</strong>
+              </div>
+            </td>
+            <td>${escapeHtml(item.category)}</td>
+            <td><strong style="color:var(--gold-highlight);">${formatLKR(item.price)}</strong></td>
+            <td>
+              <span class="stock-badge ${item.available ? 'in' : 'out'}">
+                ${item.available ? 'In Stock' : 'Unavailable'}
+              </span>
+            </td>
+            <td>
+              <div style="display:flex; gap:8px;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="toggleMenuAvailability('${item.id}')">
+                  ${item.available ? 'Mark Out' : 'Mark In Stock'}
+                </button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="deleteMenuItem('${item.id}')">
+                  Delete
+                </button>
+              </div>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      window.toggleMenuAvailability = function (id) {
+        const item = state.menu.find(m => m.id === id);
+        if (!item) return;
+        item.available = !item.available;
+        persistAll();
+        renderMenuManagement();
+        showToast(`${item.name} marked ${item.available ? 'In Stock' : 'Unavailable'}.`);
+      };
+
+      window.deleteMenuItem = function (id) {
+        const idx = state.menu.findIndex(m => m.id === id);
+        if (idx === -1) return;
+        const removed = state.menu.splice(idx, 1)[0];
+        persistAll();
+        renderMenuManagement();
+        showToast(`Removed "${removed.name}" from menu.`);
+      };
+
+      // ------------------------------------------------------------------------
+      // 12. VIEW 5: SALES REPORTS & CSV EXPORT
+      // ------------------------------------------------------------------------
+      function renderSalesReports() {
+        const grossRevenue = state.invoices.reduce((s, i) => s + i.subtotal, 0);
+        const discountsGiven = state.invoices.reduce((s, i) => s + (i.discountAmount || 0), 0);
+        const taxCollected = state.invoices.reduce((s, i) => s + (i.vatAmount || 0), 0);
+        const netCollected = state.invoices.reduce((s, i) => s + i.grandTotal, 0);
+
+        document.getElementById('reports-kpis').innerHTML = `
+          <div class="kpi-card">
+            <div class="kpi-label">Gross Revenue (Pre-Discount)</div>
+            <div class="kpi-value gold">${formatLKR(grossRevenue)}</div>
+            <div class="kpi-sub">Across ${state.invoices.length} settled invoices</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Discounts Given</div>
+            <div class="kpi-value">${formatLKR(discountsGiven)}</div>
+            <div class="kpi-sub">Guest &amp; promotional reductions</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Tax Collected (VAT)</div>
+            <div class="kpi-value">${formatLKR(taxCollected)}</div>
+            <div class="kpi-sub">Configured terminal tax rate</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Net Settled Collections</div>
+            <div class="kpi-value">${formatLKR(netCollected)}</div>
+            <div class="kpi-sub">Final tendered &amp; digital revenue</div>
+          </div>
+        `;
+
+        const modes = ['Visa', 'Mastercard', 'American Express (Amex)', 'Bank Transfer', 'Cash (LKR)', 'Cash (USD)'];
+        document.getElementById('reports-payment-tbody').innerHTML = modes.map(mode => {
+          const list = state.invoices.filter(i => i.paymentMode === mode);
+          const sum = list.reduce((s, i) => s + i.grandTotal, 0);
+          return `
+            <tr>
+              <td><strong>${mode}</strong></td>
+              <td>${list.length}</td>
+              <td><strong style="color:var(--gold-highlight);">${formatLKR(sum)}</strong></td>
+            </tr>
+          `;
+        }).join('');
+
+        const channels = ['Dine-in', 'Takeaway'];
+        document.getElementById('reports-channel-tbody').innerHTML = channels.map(ch => {
+          const list = state.invoices.filter(i => i.orderType === ch);
+          const sum = list.reduce((s, i) => s + i.grandTotal, 0);
+          return `
+            <tr>
+              <td><strong>${ch}</strong></td>
+              <td>${list.length}</td>
+              <td><strong style="color:var(--gold-highlight);">${formatLKR(sum)}</strong></td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function exportSalesCSV() {
+        const headers = [
+          'Invoice Number',
+          'Date Time',
+          'Order Type',
+          'Guest Name',
+          'Payment Mode',
+          'Subtotal (LKR)',
+          'Discount (LKR)',
+          'VAT (LKR)',
+          'Grand Total (LKR)'
+        ];
+
+        const rows = state.invoices.map(inv => [
+          inv.invoiceNumber,
+          `"${formatDateTime(inv.timestamp)}"`,
+          inv.orderType,
+          `"${(inv.guestName || 'Walk-in Guest').replace(/"/g, '""')}"`,
+          `"${inv.paymentMode}"`,
+          inv.subtotal.toFixed(2),
+          (inv.discountAmount || 0).toFixed(2),
+          (inv.vatAmount || 0).toFixed(2),
+          inv.grandTotal.toFixed(2)
+        ]);
+
+        const csvContent = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('download', `rustique_sales_report_${new Date().toISOString().slice(0, 10)}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        showToast('Sales report CSV downloaded.');
+      }
+
+      // ------------------------------------------------------------------------
+      // 13. VIEW 6: SETTINGS & DEMO RESET
+      // ------------------------------------------------------------------------
+      function applyBrandHeaders() {
+        document.getElementById('header-brand-name').textContent = state.settings.restaurantName;
+        document.getElementById('header-brand-tagline').textContent = state.settings.tagline;
+      }
+
+      function renderSettingsForm() {
+        document.getElementById('set-name').value = state.settings.restaurantName;
+        document.getElementById('set-tagline').value = state.settings.tagline;
+        document.getElementById('set-vat').value = state.settings.vatPercent;
+        document.getElementById('set-usd-rate').value = state.settings.usdRate;
+        document.getElementById('set-paper-width').value = state.settings.paperWidth;
+      }
+
+      // ------------------------------------------------------------------------
+      // 14. SECURITY & ESCAPING HELPER
+      // ------------------------------------------------------------------------
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // ------------------------------------------------------------------------
+      // 15. EVENT BINDINGS & BOOTSTRAP
+      // ------------------------------------------------------------------------
+      function bindEvents() {
+        // Navigation Tabs
+        document.querySelectorAll('.nav-tab').forEach(btn => {
+          btn.addEventListener('click', () => switchView(btn.dataset.view));
+        });
+
+        // Weather Manual Refresh
+        document.getElementById('refresh-weather-btn').addEventListener('click', () => {
+          fetchNuwaraEliyaWeather();
+          showToast('Syncing Nuwara Eliya meteorological feed...');
+        });
+
+        // POS Search
+        document.getElementById('pos-search-input').addEventListener('input', (e) => {
+          state.pos.search = e.target.value;
+          renderPOS();
+        });
+
+        // POS Order Type (Dine-in / Takeaway)
+        document.querySelectorAll('.type-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.pos.orderType = btn.dataset.orderType;
+            document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+          });
+        });
+
+        // Clear Cart
+        document.getElementById('clear-cart-btn').addEventListener('click', () => {
+          state.pos.cart = [];
+          document.getElementById('cart-guest-name').value = '';
+          renderCart();
+          showToast('Active order cleared.');
+        });
+
+        // Open Checkout Modal
+        document.getElementById('proceed-checkout-btn').addEventListener('click', openCheckoutModal);
+
+        // Checkout Inputs
+        document.getElementById('checkout-discount-pct').addEventListener('input', updateCheckoutCalculations);
+        document.getElementById('tendered-lkr-input').addEventListener('input', updateCheckoutCalculations);
+        document.getElementById('tendered-usd-input').addEventListener('input', updateCheckoutCalculations);
+
+        // Payment Mode Selection
+        document.querySelectorAll('.pay-mode-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.checkout.paymentMode = btn.dataset.mode;
+            document.querySelectorAll('.pay-mode-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            updateCheckoutCalculations();
+          });
+        });
+
+        // Confirm Settlement
+        document.getElementById('confirm-settle-btn').addEventListener('click', confirmSettlement);
+
+        // Print Receipt Button
+        document.getElementById('print-receipt-btn').addEventListener('click', () => {
+          window.print();
+        });
+
+        // Order History Filters
+        document.getElementById('history-search-input').addEventListener('input', renderOrderHistory);
+        document.getElementById('history-payment-filter').addEventListener('change', renderOrderHistory);
+
+        // Add New Menu Item Form
+        document.getElementById('add-menu-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const name = document.getElementById('new-item-name').value.trim();
+          const category = document.getElementById('new-item-category').value;
+          const price = parseFloat(document.getElementById('new-item-price').value);
+          const icon = document.getElementById('new-item-icon').value;
+
+          if (!name || isNaN(price) || price <= 0) return;
+
+          state.menu.unshift({
+            id: 'm_' + Date.now(),
+            name,
+            category,
+            price,
+            icon,
+            available: true
+          });
+
+          persistAll();
+          e.target.reset();
+          renderMenuManagement();
+          showToast(`Added "${name}" to live menu.`);
+        });
+
+        // Export CSV Report
+        document.getElementById('export-csv-btn').addEventListener('click', exportSalesCSV);
+
+        // Save Settings Form
+        document.getElementById('settings-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          state.settings.restaurantName = document.getElementById('set-name').value.trim() || DEFAULT_SETTINGS.restaurantName;
+          state.settings.tagline = document.getElementById('set-tagline').value.trim() || DEFAULT_SETTINGS.tagline;
+          state.settings.vatPercent = Math.max(0, parseFloat(document.getElementById('set-vat').value) || 0);
+          state.settings.usdRate = Math.max(1, parseFloat(document.getElementById('set-usd-rate').value) || 300);
+          state.settings.paperWidth = document.getElementById('set-paper-width').value;
+
+          persistAll();
+          applyBrandHeaders();
+          renderCart();
+          showToast('Terminal & receipt settings saved.');
+        });
+
+        // Reset Demo Data (inline two-click confirmation without browser confirm())
+        const resetBtn = document.getElementById('reset-demo-btn');
+        let resetArmed = false;
+        let resetTimer = null;
+        resetBtn.addEventListener('click', () => {
+          if (!resetArmed) {
+            resetArmed = true;
+            resetBtn.textContent = '⚠️ Click Again Within 5s to Confirm Factory Reset';
+            resetTimer = setTimeout(() => {
+              resetArmed = false;
+              resetBtn.textContent = '⚠️ Reset Demo Data to Factory Defaults';
+            }, 5000);
+          } else {
+            clearTimeout(resetTimer);
+            resetArmed = false;
+            resetBtn.textContent = '⚠️ Reset Demo Data to Factory Defaults';
+            state.settings = { ...DEFAULT_SETTINGS };
+            state.menu = [...DEFAULT_MENU];
+            state.invoices = buildInitialSeedInvoices();
+            state.pos.cart = [];
+            persistAll();
+            applyBrandHeaders();
+            renderSettingsForm();
+            renderDashboard();
+            showToast('Demo data restored to factory defaults.');
+          }
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        loadState();
+        applyBrandHeaders();
+        initAuth();
+        startLiveClock();
+        bindEvents();
+        renderDashboard();
+        fetchNuwaraEliyaWeather();
+      });
+    })();
+  </script>
+</body>
+</html>
